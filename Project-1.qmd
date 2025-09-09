@@ -119,8 +119,9 @@ chocolate |>
                    levels = c("<60%", "60% to <70%", "70% to <90%", ">= 90%"))) |> 
     # group_by(cocoa_percent_group) |> summarise(mean(rating,na.rm = TRUE))
     ggplot(aes(x = cocoa_percent_group, y = rating)) + 
-    geom_boxplot() + 
-    facet_wrap(~country_of_bean_origin)
+    geom_boxplot(fill="cyan2", alpha = 0.5) + 
+    facet_wrap(~country_of_bean_origin) + 
+    theme_bw()
 ```
 
 On average, the *60% to <70%* category of chocolate percentage is most highly rated. There are disagreements between the countries with this category and *70% to <90%*. 
@@ -142,8 +143,56 @@ ten_ratings <-
     as.vector() |> 
     unlist()
 
-#chocolate <- 
 left_join(chocolate, info_continent, by = "country_of_bean_origin", relationship = "many-to-one") |> 
-    filter()
+    filter(country_of_bean_origin %in% ten_ratings,
+           country_of_bean_origin != "Blend") |> 
+    select(country_of_bean_origin, continent, rating) |> 
+    # filter(is.na(continent)) |> 
+    # group_by(country_of_bean_origin) |> count() # NA's are Congo, Sao Tome, St. Lucia, Trinidad, and USA
+    mutate(continent = case_when(
+        country_of_bean_origin == "Congo" ~ "Africa",
+        country_of_bean_origin == "Sao Tome" ~ "Africa",
+        country_of_bean_origin == "St. Lucia" ~ "Americas",
+        country_of_bean_origin == "Trinidad" ~ "Americas",
+        country_of_bean_origin == "U.S.A." ~ "Americas",
+        TRUE ~ continent)) |> 
+    ggplot(aes(x = factor(continent), y = rating)) + 
+    geom_violin(fill="cyan2", alpha = 0.5) + 
+    theme_bw()
+```
 
+# Part 3
+```{r}
+chocolate |> 
+    mutate(
+        beans = ifelse(str_detect(ingredients, "B"),1,0),
+        sugar = ifelse(str_detect(ingredients, "S,|S$"),1,0),
+        cocoa_butter = ifelse(str_detect(ingredients, "C"),1,0),
+        vanilla = ifelse(str_detect(ingredients, "V"),1,0),
+        letchin = ifelse(str_detect(ingredients, "L"),1,0),
+        salt = ifelse(str_detect(ingredients, "Sa"),1,0),
+        char_cocoa = ifelse(str_detect(most_memorable_characteristics,"cocoa"),1,0), 
+        char_sweet = ifelse(str_detect(most_memorable_characteristics,"sweet"),1,0), 
+        char_nutty = ifelse(str_detect(most_memorable_characteristics,"nutty"),1,0), 
+        char_creamy = ifelse(str_detect(most_memorable_characteristics,"creamy"),1,0), 
+        char_roasty = ifelse(str_detect(most_memorable_characteristics,"roasty"),1,0), 
+        char_earthy = ifelse(str_detect(most_memorable_characteristics,"earthy"),1,0)) |> 
+    group_by(review_date) |> 
+    select(review_date,beans:char_earthy) |> 
+    summarise(
+        mean_beans = sum(beans,na.rm = TRUE)/length(beans),
+        mean_sugar = sum(sugar,na.rm = TRUE)/length(sugar),
+        mean_cocoabutter = sum(cocoa_butter,na.rm = TRUE)/length(cocoa_butter),
+        mean_vanilla = sum(vanilla,na.rm = TRUE)/length(vanilla),
+        mean_letchin = sum(letchin,na.rm = TRUE)/length(letchin),
+        mean_salt = sum(salt,na.rm = TRUE)/length(salt),
+        mean_charcocoa = sum(char_cocoa,na.rm = TRUE)/length(char_cocoa),
+        mean_charsweet = sum(char_sweet,na.rm = TRUE)/length(char_sweet),
+        mean_charnutty = sum(char_nutty,na.rm = TRUE)/length(char_nutty),
+        mean_charcreamy = sum(char_creamy,na.rm = TRUE)/length(char_creamy),
+        mean_charroasty = sum(char_roasty,na.rm = TRUE)/length(char_roasty),
+        mean_charearthy = sum(char_earthy,na.rm = TRUE)/length(char_earthy),
+        ) |> 
+    pivot_longer(-review_date,
+    names_to = "ingredients", values_to = "mean_score")
 ```
