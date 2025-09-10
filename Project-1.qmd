@@ -163,7 +163,8 @@ left_join(chocolate, info_continent, by = "country_of_bean_origin", relationship
 
 # Part 3
 ```{r}
-chocolate |> 
+tidy_chocolate <-
+    chocolate |> 
     mutate(
         beans = ifelse(str_detect(ingredients, "B"),1,0),
         sugar = ifelse(str_detect(ingredients, "S,|S$"),1,0),
@@ -194,5 +195,61 @@ chocolate |>
         mean_charearthy = sum(char_earthy,na.rm = TRUE)/length(char_earthy),
         ) |> 
     pivot_longer(-review_date,
-    names_to = "ingredients", values_to = "mean_score")
+    names_to = "feature", values_to = "mean_score")
+tidy_chocolate
 ```
+
+# Part 4
+
+Need to add subtitle and caption
+```{r}
+tidy_chocolate |> 
+    ggplot(aes(x = review_date, y = mean_score)) +
+    geom_point() +
+    geom_smooth(color = "red") +
+    facet_wrap(~ feature) +
+    theme_bw() + 
+    ggtitle("Mean score for each feature across time") +
+    xlab("Time (years)") + 
+    ylab("Average Score")
+```
+
+# Part 5
+
+We want to look at the distirubtion of cocoa percentage amongst 10 origin countries with the highest average ratings that have at least 50 reviews. 
+
+```{r}
+choco_subset_50reviews <- 
+    chocolate |> 
+    filter(country_of_bean_origin %in% 
+                count(chocolate, country_of_bean_origin, sort = TRUE)
+                    [count(chocolate, country_of_bean_origin, sort = TRUE)$n>=50,]$country_of_bean_origin,
+           country_of_bean_origin != "Blend") |> 
+    group_by(country_of_bean_origin) |> 
+    summarise(avg_rating = mean(rating, na.rm = TRUE)) |> 
+    arrange(desc(avg_rating))
+
+chocolate |> 
+    filter(country_of_bean_origin %in% choco_subset_50reviews$country_of_bean_origin[1:10]) |> 
+    mutate(cocoa_percent_decimal = as.numeric(str_sub(cocoa_percent, start = 1, end = -2))/100) |> 
+    ggplot(aes(x = country_of_bean_origin, y = cocoa_percent_decimal, fill = country_of_bean_origin)) + 
+    geom_boxplot()
+```
+
+# Part 6
+
+```{r}
+chocolate |> 
+    filter(country_of_bean_origin %in% choco_subset_50reviews$country_of_bean_origin[1:10]) |> 
+    mutate(cocoa_percent_decimal = as.numeric(str_sub(cocoa_percent, start = 1, end = -2))/100) |> 
+    ggplot(aes(x = cocoa_percent_decimal, 
+               y = country_of_bean_origin, 
+               fill = country_of_bean_origin)) + 
+    geom_boxplot() + 
+    labs(title = "Distirubtion of cocoa percentage amongst top rated countries",
+         y = "Country of bean origin", x = "Cocoa Percentage") + 
+    theme_bw() +
+    theme(legend.position = "none")
+```
+
+can still edit title size, add subtitle saying subset to min 50 reviews, and add caption saying what this was made for.
