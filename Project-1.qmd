@@ -39,6 +39,7 @@ as_tibble(chocolate)
 ```
 
 # Part 1
+Question 1
 ```{r Question 1}
 chocolate |> 
     ggplot(aes(x = rating)) +
@@ -46,8 +47,9 @@ chocolate |>
     theme_bw()
 ```
 
-Pick on the one that you think looks the best. Explain what the difference is when you change the number of bins and explain why you picked the one you did.
+I think 15 bins looks best. The difference is width of each coloumn, they hold different intervals. 10 bins make it so that the data is displayed in few histogram bars, 15 allows us to see how the data is better distributed, and 20 and 25 have more intervals and the histogram is more spread out. 15 bins is the most visually appealing one. 
 
+Question 2
 ```{r Question 2}
 chocolate |> 
     group_by(country_of_bean_origin) |> 
@@ -55,6 +57,7 @@ chocolate |>
     arrange(desc(count))
 ```
 
+Question 3
 ```{r Question 3}
 chocolate |> 
     filter(country_of_bean_origin == "Ecuador") |> 
@@ -74,6 +77,7 @@ chocolate |>
     head(1)
 ```
 
+Question 5
 ```{r Question 5}
 chocolate |> 
     group_by(country_of_bean_origin) |> 
@@ -82,6 +86,7 @@ chocolate |>
     head(3)
 ```
 
+Question 6
 ```{r Question 6}
 chocolate |> 
     group_by(country_of_bean_origin) |> 
@@ -94,6 +99,9 @@ chocolate |>
     select(country_of_bean_origin, mean)
 ```
 
+The top 2 countries are Solomon Islands and Congo. Tied at number 3 are Cuba and Vietnam. 
+
+Question 7
 ```{r Question 7}
 fifty_ratings <- 
     chocolate |> 
@@ -126,6 +134,7 @@ chocolate |>
 
 On average, the *60% to <70%* category of chocolate percentage is most highly rated. There are disagreements between the countries with this category and *70% to <90%*. 
 
+Question 7
 # Part 2
 ```{r}
 info_continent <- 
@@ -201,7 +210,6 @@ tidy_chocolate
 
 # Part 4
 
-Need to add subtitle and caption
 ```{r}
 tidy_chocolate |> 
     ggplot(aes(x = review_date, y = mean_score)) +
@@ -209,9 +217,12 @@ tidy_chocolate |>
     geom_smooth(color = "red") +
     facet_wrap(~ feature) +
     theme_bw() + 
-    ggtitle("Mean score for each feature across time") +
+    ggtitle("Mean score for each feature across time",
+            subtitle = "Overall downward trend for most features. Some slightly constant and \nothers drastically drop. Cocoa looks parabolic") +
     xlab("Time (years)") + 
-    ylab("Average Score")
+    ylab("Average Score") + 
+    labs(caption = "Lidio Jaimes Jr") + 
+    ThemePark::theme_barbie() 
 ```
 
 # Part 5
@@ -232,9 +243,26 @@ choco_subset_50reviews <-
 chocolate |> 
     filter(country_of_bean_origin %in% choco_subset_50reviews$country_of_bean_origin[1:10]) |> 
     mutate(cocoa_percent_decimal = as.numeric(str_sub(cocoa_percent, start = 1, end = -2))/100) |> 
-    ggplot(aes(x = country_of_bean_origin, y = cocoa_percent_decimal, fill = country_of_bean_origin)) + 
-    geom_boxplot()
+    ggplot(aes(x = country_of_bean_origin, y = cocoa_percent_decimal, group = country_of_bean_origin)) + 
+    geom_boxplot(fill = "black") + 
+    geom_line(linewidth = 5) + 
+    theme_dark() +
+    theme(axis.text.x = element_text(size = 20), 
+          axis.text.y = element_text(color = "ivory2", size=20, 
+                                     angle=270, vjust=0, hjust=0),
+          axis.title.x = element_text(color = "ivory2"),
+          axis.title.y = element_text(size = 0.1)) 
 ```
+
+$\item$
+
+* I made each boxplot filled with the color black; this makes it so I can no longer easily distinguish the median. This will be useful when making a better plot because I can choose distinguishable colors. 
+* I added a thick black line through each boxplot so now the number of outliers for each country isn't distinguishable. It will be useful to exclude a line that covers the outliers
+* I made the theme dark, making it harder to see with all the other dark colors. It will be useful to opt for a better theme instead. 
+* I made the text size for each country large so they overlap, so some countries can't be read. It will be useful to apply a textsize that doesn't overlap. 
+* I made the the score number inverted and a color close to white, so it's harder to read than what originally was. It would be useful to leave at default or slightly adjust text-size. 
+* I changed the color of the x-axis label close to white, making it harder to read. It would be useful to leave at default or slightly adjust text-size. 
+* I made the y-axis label extremly small, so a viewer wouldn't know what this distribution displays. It would be useful to leave at default or slightly adjust text-size. 
 
 # Part 6
 
@@ -253,3 +281,19 @@ chocolate |>
 ```
 
 can still edit title size, add subtitle saying subset to min 50 reviews, and add caption saying what this was made for.
+
+* I made each boxplot filled with different colors, and removed a useless legend. Makeing it visually appealling and helpful in distinguishing the median.
+* I removed the thick black line through each boxplot so now the number of outliers for each country is distinguishable now.
+* I made the theme black and white, making it visually appealing and easier to distinguish features.
+* I reassigned the x and y variable, making the label for each country easier to read.
+* I made the the score number inverted and a color close to white, so it's harder to read than what originally was. It would be useful to leave at default or slightly adjust text-size. 
+* I changed the color of the y-axis label back to default size, making it easier to read.
+* I changed the color of the x-axis label back to black, making it easier to read.
+* I added a proper title, x-axis label, and y-axis label
+
+# R session information
+
+```{r}
+options(width = 120)
+sessioninfo::session_info()
+```
