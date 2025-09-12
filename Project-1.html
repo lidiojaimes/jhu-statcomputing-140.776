@@ -72,35 +72,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="Project-1_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="Project-1_files/libs/bootstrap/bootstrap-81267100e462c21b3d6c0d5bf76a3417.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 
-  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
-
-<script type="text/javascript">
-const typesetMath = (el) => {
-  if (window.MathJax) {
-    // MathJax Typeset
-    window.MathJax.typeset([el]);
-  } else if (window.katex) {
-    // KaTeX Render
-    var mathElements = el.getElementsByClassName("math");
-    var macros = [];
-    for (var i = 0; i < mathElements.length; i++) {
-      var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN") {
-        window.katex.render(texText.data, mathElements[i], {
-          displayMode: mathElements[i].classList.contains('display'),
-          throwOnError: false,
-          macros: macros,
-          fleqn: false
-        });
-      }
-    }
-  }
-}
-window.Quarto = {
-  typesetMath
-};
-</script>
 
 </head>
 
@@ -469,7 +440,6 @@ window.Quarto = {
 </div>
 </div>
 </div>
-<p><span class="math inline">\(\item\)</span></p>
 <ul>
 <li>I made each boxplot filled with the color black; this makes it so I can no longer easily distinguish the median. This will be useful when making a better plot because I can choose distinguishable colors.</li>
 <li>I added a thick black line through each boxplot so now the number of outliers for each country isn’t distinguishable. It will be useful to exclude a line that covers the outliers</li>
@@ -530,7 +500,7 @@ window.Quarto = {
  collate  en_US.UTF-8
  ctype    en_US.UTF-8
  tz       America/New_York
- date     2025-09-11
+ date     2025-09-12
  pandoc   3.6.3 @ /Applications/Positron.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)
  quarto   1.7.32 @ /Applications/Positron.app/Contents/Resources/app/quarto/bin/quarto
 
