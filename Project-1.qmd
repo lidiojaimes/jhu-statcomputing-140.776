@@ -254,8 +254,6 @@ chocolate |>
           axis.title.y = element_text(size = 0.1)) 
 ```
 
-$\item$
-
 * I made each boxplot filled with the color black; this makes it so I can no longer easily distinguish the median. This will be useful when making a better plot because I can choose distinguishable colors. 
 * I added a thick black line through each boxplot so now the number of outliers for each country isn't distinguishable. It will be useful to exclude a line that covers the outliers
 * I made the theme dark, making it harder to see with all the other dark colors. It will be useful to opt for a better theme instead. 
