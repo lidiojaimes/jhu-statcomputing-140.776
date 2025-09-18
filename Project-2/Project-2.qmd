@@ -97,3 +97,42 @@ calculate_CI <- function(x, conf = 0.95) {
 calculate_CI(x, 0.95)
 calculate_CI(x,0.99)
 ```
+
+# Part 2: Wrangling data
+
+```{r importing data, include=FALSE}
+library(here)
+library(tidyverse)
+
+if (!file.exists(here("data", "tuesdata_rainfall.RDS"))) {
+    tuesdata <- tidytuesdayR::tt_load("2020-01-07")
+    rainfall <- tuesdata$rainfall
+    temperature <- tuesdata$temperature
+
+    # save the files to RDS objects
+    saveRDS(tuesdata$rainfall, file = here("data", "tuesdata_rainfall.RDS"))
+    saveRDS(tuesdata$temperature, file = here("data", "tuesdata_temperature.RDS"))
+}
+
+rainfall <- readRDS(here("data", "tuesdata_rainfall.RDS"))
+temperature <- readRDS(here("data", "tuesdata_temperature.RDS"))
+```
+
+
+```{r looking at data}
+glimpse(rainfall)
+glimpse(temperature)
+```
+
+## Tasks
+
+```{r making new df}
+df <- 
+    rainfall |>
+        drop_na() |> 
+        mutate(
+            date = ymd(paste(year, month, day, sep = "-")),
+            city_name = str_to_upper(city_name)) |> 
+    select(-month, -day) |> 
+    inner_join(temperature, by = c("city_name", "date"))
+```
