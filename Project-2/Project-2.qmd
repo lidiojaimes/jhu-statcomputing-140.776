@@ -1,0 +1,99 @@
+---
+title: "Project 2"
+author: "Lidio Jaimes Jr"
+date: "9/18/2025"
+format: html
+---
+```{r, include=FALSE}
+install.packages("tidyverse")
+install.packages("tidytuesdayR")
+```
+
+# Part 1: Fun with functions
+
+## Part 1a: Exponential transformation
+```{r exp}
+exp_truncated <- function(x, k = 1) {
+  if (!is.numeric(x)) {
+    stop("Input x must be numeric.")
+  }
+  if (!is.numeric(k) || k < 1) {
+    stop("Parameter k must be a numeric value greater than or equal to 1.")
+  }
+  exp_x <- 1 + sum(x^(1:k) / factorial(1:k))
+  return(exp_x)
+}
+
+# comapring manual calculation vs function output
+1 + 7 + 7^2/factorial(2) + 7^3/factorial(3) + 7^4/factorial(4) + 7^5/factorial(5)
+exp_truncated(7, 5)
+```
+
+## Part 1b: Sample mean and sample standard deviation
+```{r xbar and sd}
+sample_mean <- function(x) {
+  if (!is.vector(x)) {
+    stop("Input x must be a vector.")
+  }
+  if (!is.numeric(x)) {
+    stop("Input x must be numeric.")
+  }
+
+  N <- length(x)
+  sum_xi <- sum(x)
+  xbar <- sum_xi / N
+
+  return(xbar)
+}
+
+sample_sd <- function(x) {
+  if (!is.vector(x)) {
+    stop("Input x must be a vector.")
+  }
+  if (!is.numeric(x)) {
+    stop("Input x must be numeric.")
+  }
+
+  N <- length(x)
+  xbar <- sample_mean(x)
+  sum_sq_diff <- sum((x - xbar)^2)
+  sd_x <- sqrt(1/(N -1) * sum_sq_diff)
+
+  return(sd_x)
+}
+
+# comapring my function vs r function
+x <- runif(100)
+sample_mean(x);sample_sd(x)
+mean(x);sd(x)
+```
+
+# Part 1c: Confidence intervals
+```{r ci}
+calculate_CI <- function(x, conf = 0.95) {
+  if (!is.vector(x)) {
+    stop("Input x must be a vector.")
+  }
+  if (!is.numeric(x)) {
+    stop("Input x must be numeric.")
+  }
+  if (!is.numeric(conf) || conf <= 0 || conf >= 1) {
+    stop("Confidence level conf must be a numeric value between 0 and 1 (exclusive).")
+  }
+
+  N <- length(x)
+  alpha <- 1 - conf
+  xbar <- sample_mean(x)
+  sd_x <- sample_sd(x)
+  t_critical <- qt(p = alpha / 2, df = N - 1, lower.tail = FALSE)
+  s_xbar <- sd_x/sqrt(N)
+  error_margin <- t_critical * s_xbar
+  
+  ci <- xbar + c(-1, 1) * error_margin
+
+  return(ci)
+}
+
+calculate_CI(x, 0.95)
+calculate_CI(x,0.99)
+```
