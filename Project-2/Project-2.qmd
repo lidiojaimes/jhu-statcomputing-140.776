@@ -136,3 +136,4 @@ df <-
     select(-month, -day) |> 
     inner_join(temperature, by = c("city_name", "date"))
 ```
+
