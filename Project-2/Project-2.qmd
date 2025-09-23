@@ -137,3 +137,41 @@ df <-
     inner_join(temperature, by = c("city_name", "date"))
 ```
 
+# Part 3: Data visualization
+
+```{r part 3a}
+df |> 
+    filter(year >= 2014) |> 
+    group_by(year, city_name) |> 
+    summarise(
+        min_temp = min(temperature, na.rm = TRUE),
+        max_temp = max(temperature, na.rm = TRUE)) |> 
+    ungroup() |> 
+    ggplot() +
+    geom_line(aes(x = year, y = min_temp), color = "blue") +
+    geom_line(aes(x = year, y = max_temp), color = "red") +
+    facet_wrap(~city_name) + 
+    theme_minimal()
+```
+
+
+```{r part 3b}
+rainfall_hist <- function(city_name, year) {
+    if (df[df$city_name == city_name & df$year == year, ] |> nrow() == 0) {
+        stop("Data is not available for this combination of city and year.")
+    }
+    df |>
+        filter(city_name == !!city_name, year == !!year) |> 
+        ggplot(aes(log(rainfall))) +
+        geom_histogram(fill = "black", color = "white", bins = 25) +
+        labs(
+            title = paste("Rainfall Distribution (log scale) in", city_name, "for the Year", year),
+            x = "Rainfall (log scale)",
+            y = "Frequency"
+        ) +
+        theme_dark()
+}
+
+rainfall_hist_b("PERTH", 1979)
+```
+
