@@ -4,11 +4,6 @@ author: "Lidio Jaimes Jr"
 date: "9/18/2025"
 format: html
 ---
-```{r, include=FALSE}
-install.packages("tidyverse")
-install.packages("tidytuesdayR")
-```
-
 # Part 1: Fun with functions
 
 ## Part 1a: Exponential transformation
@@ -39,6 +34,7 @@ sample_mean <- function(x) {
     stop("Input x must be numeric.")
   }
 
+  x <- x[complete.cases(x)]
   N <- length(x)
   sum_xi <- sum(x)
   xbar <- sum_xi / N
@@ -53,7 +49,8 @@ sample_sd <- function(x) {
   if (!is.numeric(x)) {
     stop("Input x must be numeric.")
   }
-
+  
+  x <- x[complete.cases(x)]
   N <- length(x)
   xbar <- sample_mean(x)
   sum_sq_diff <- sum((x - xbar)^2)
@@ -80,7 +77,7 @@ calculate_CI <- function(x, conf = 0.95) {
   if (!is.numeric(conf) || conf <= 0 || conf >= 1) {
     stop("Confidence level conf must be a numeric value between 0 and 1 (exclusive).")
   }
-
+  x <- x[complete.cases(x)]
   N <- length(x)
   alpha <- 1 - conf
   xbar <- sample_mean(x)
@@ -139,18 +136,25 @@ df <-
 
 # Part 3: Data visualization
 
+## Part 3A: Plotting temperature data over time
 ```{r part 3a}
 df |> 
     filter(year >= 2014) |> 
-    group_by(year, city_name) |> 
+    group_by(city_name, date) |> 
     summarise(
         min_temp = min(temperature, na.rm = TRUE),
         max_temp = max(temperature, na.rm = TRUE)) |> 
     ungroup() |> 
     ggplot() +
-    geom_line(aes(x = year, y = min_temp), color = "blue") +
-    geom_line(aes(x = year, y = max_temp), color = "red") +
+    geom_line(aes(x = date, y = min_temp), color = "blue") +
+    geom_line(aes(x = date, y = max_temp), color = "red") +
     facet_wrap(~city_name) + 
+    labs(
+        title = "Minimum and Maximum Temperatures (2014 and later)",
+        x = "Year",
+        y = "Temperature",
+        subtitle = "There is alot of variability in temperature across cities, but it generally decreases \nat the start of each year and increases towards the middle of each year (Australian seasons). \nSydney and Canberra seem to consistently have the highest maximum temperatures. \nSydney also has the lowest minimum temperatures, reaching below 0 degrees Celsius in most \nyears, while other cities never reach that.",
+        caption = "made by Lidio Jaimes Jr") +
     theme_minimal()
 ```
 
@@ -167,11 +171,53 @@ rainfall_hist <- function(city_name, year) {
         labs(
             title = paste("Rainfall Distribution (log scale) in", city_name, "for the Year", year),
             x = "Rainfall (log scale)",
-            y = "Frequency"
+            y = "Frequency",
+            caption = "made by Lidio Jaimes Jr",
+            subtitle = "This function displays the distribution of rainfall on the log-scale \nfor a combination of city and year of user's choice."
         ) +
         theme_dark()
 }
 
-rainfall_hist_b("PERTH", 1979)
+rainfall_hist("SYDNEY", 2003)
 ```
 
+I chose to make this function similarly to the code that was provided. I first filtered the dataframe for the specified city and year, then created a histogram of the log-transformed rainfall data. I also included error handling to ensure that the user inputs a valid combination of city and year that exists in the dataset. Each subtitle will change based on the city and year inputted by the user, so I included a general one instead of a specific one with key findings. I was curious to see how it would look in a dark theme. 
+
+# Part 4: Apply functions and plot
+
+```{r part 4a}
+rain_df <- 
+    df |> 
+    filter(year >= 2014) |> 
+    group_by(city_name, year) |> 
+    summarise(
+        mean_temp = sample_mean(temperature),
+        sd_temp = sample_sd(temperature),
+        ci_temp_lower = calculate_CI(temperature, conf = 0.95)[1],
+        ci_temp_upper = calculate_CI(temperature, conf = 0.95)[2]) |> 
+    ungroup()
+```
+
+```{r part 4b}
+rain_df |> 
+    ggplot(aes(x = year, y = mean_temp)) +
+    geom_point(color = "blue") +
+    geom_line(color = "blue") +
+    geom_errorbar(aes(ymin = ci_temp_lower, ymax = ci_temp_upper), width = 0.2, color = "red") +
+    facet_wrap(~city_name) +
+    labs(
+        title = "Mean Temperature with 95% Confidence Intervals (2014 and later)",
+        x = "Year",
+        y = "Mean Temperature",
+        caption = "made by Lidio Jaimes Jr",
+        subtitle = "This plot shows the mean temperature for each city from 2014 onwards, with error bars representing the 95% confidence intervals. \nHere we see that Brisbane consistently has the highest mean temperatures, while Canberra \nand Melbourne have the lowest. Most cities show a general increase in mean temperature over \nthe years, which could be indicative of broader climate trends. Additionally, Perth tends to have \nwider confidence intervals, suggesting more variability in temperature readings compared to \nother cities."
+    ) +
+    theme_minimal()
+```
+
+# Session Info
+
+```{r}
+options(width = 120)
+sessioninfo::session_info()
+```
