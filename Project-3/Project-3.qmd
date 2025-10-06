@@ -5,8 +5,90 @@ date: "10/02/2025"
 format: html
 ---
 
-```{r Importing data}
-b_lyrics <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-29/beyonce_lyrics.csv")
-ts_lyrics <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-29/taylor_swift_lyrics.csv")
-sales <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-29/sales.csv")
+```{r Importing data and packages, include = FALSE}
+library("here");library(tidyverse);library(stringr)
+rds_files <- c("b_lyrics.RDS", "ts_lyrics.RDS", "sales.RDS")
+## Check whether we have all 3 files
+if (any(!file.exists(here("data", rds_files)))) {
+    ## If we don't, then download the data
+    b_lyrics <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-29/beyonce_lyrics.csv")
+    ts_lyrics <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-29/taylor_swift_lyrics.csv")
+    sales <- readr::read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-29/sales.csv")
+
+    ## Then save the data objects to RDS files
+    saveRDS(b_lyrics, file = here("data", "b_lyrics.RDS"))
+    saveRDS(ts_lyrics, file = here("data", "ts_lyrics.RDS"))
+    saveRDS(sales, file = here("data", "sales.RDS"))
+}
+
+b_lyrics <- readRDS(here("data", "b_lyrics.RDS"))
+ts_lyrics <- readRDS(here("data", "ts_lyrics.RDS"))
+sales <- readRDS(here("data", "sales.RDS"))
+```
+
+
+# Part 1: Explore album sales
+
+## Part 1A
+```{r}
+sales$released[str_which(sales$released, "\\(")] =
+    str_sub(sales$released[str_which(sales$released, "\\(")], 
+            start = 1, 
+            end = (str_locate(sales$released[str_which(sales$released, "\\(")], "\\(")[,1])-2)
+
+(sales_1a <- 
+    sales |> 
+    mutate(
+        released = mdy(released),
+        country = fct_collapse(as.factor(country), 
+            "AU" = "AUS",
+            "CA" = "CAN",
+            "FR" = c("FR", "FRA"),
+            "JP" = "JPN",
+            "UK" = "UK",
+            "US" = "US",
+            "WW" = c("World", "WW")),
+        sales_million = sales/10^6) |>
+    filter(country %in% c("UK", "US", "WW")))
+```
+
+## Part 1B
+
+```{r}
+sales_1a |> 
+    filter(country == "US") |> 
+    mutate(years_since_release = as.numeric(round((today() - released)/365.25,0))) |> 
+    group_by(artist) |> 
+    summarise(
+        recent = min(years_since_release, na.rm = TRUE),
+        median = median(years_since_release, na.rm = TRUE),
+        oldest = max(years_since_release, na.rm = TRUE))
+```
+
+## Part 1C
+
+```{r}
+sales_1a |> 
+    group_by(artist, country) |> 
+    summarise(total_sales = sum(sales)) 
+
+sales_1a |> 
+    group_by(artist, country) |> 
+    summarise(total_sales = sum(sales)) |> 
+    ggplot(aes(x = artist, y = total_sales, fill = country)) + 
+    geom_bar(position = "fill", stat = "identity") + 
+    scale_fill_discrete(name = "Country") +
+    labs(
+        title = "Percentage of sales (millions) by artist in US, UK, and WW",
+        subtitle = "Shows that Beyonce had higher percentage in UK and WW, \nwhile Taylor was higher in the US",
+        x = "Artist",
+        y = "% of Total Sales (millions)",
+        caption = "Made by Lidio Jaimes Jr") + 
+    theme_bw()
+```
+
+## Part 1D
+
+```{r}
+
 ```
