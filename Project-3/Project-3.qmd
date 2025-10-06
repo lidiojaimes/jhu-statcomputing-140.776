@@ -90,5 +90,42 @@ sales_1a |>
 ## Part 1D
 
 ```{r}
+sales_1a |> 
+    filter(country == "WW") |> 
+    mutate(title = factor(title, levels = title[order(sales_million)])) |>
+    arrange(desc(sales_million)) |> 
+    ggplot(aes(x = sales_million, y = title, fill = artist)) + 
+    geom_bar(stat = "identity") + 
+    scale_fill_discrete(name = "Artist") +
+    labs(
+        title = "Total Worldwide Sales (millions) by Album",
+        subtitle = "Shows that Beyonce's albums generally sold more worldwide \nthan Taylor Swift's albums",
+        x = "Total Sales (millions)",
+        y = "Album Title",
+        caption = "Made by Lidio Jaimes Jr") + 
+    theme_bw()
+```
+
+## Part 1E
+
+
+```{r}
+sales_1a |> 
+    ggplot(aes(x = released, y = sales_million, color = artist)) +
+    geom_point() +
+    facet_wrap(~country) +
+    labs(
+        title = "Album Sales (millions) Over Time by Country",
+        subtitle = "Shows that there is a decrease in album sales over time \nfor both artists in all countries",
+        x = "Release Date",
+        y = "Total Sales (millions)",
+        caption = "Made by Lidio Jaimes Jr") + 
+    theme_bw()
+```
+
+# Part 2: Exploring sentiment of lyrics
+## Part 2A
+
+```{r}
 
 ```
