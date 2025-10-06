@@ -6,7 +6,7 @@ format: html
 ---
 
 ```{r Importing data and packages, include = FALSE}
-library("here");library(tidyverse);library(stringr)
+library("here");library(tidyverse);library(stringr);library(tidytext);library(janeaustenr)
 rds_files <- c("b_lyrics.RDS", "ts_lyrics.RDS", "sales.RDS")
 ## Check whether we have all 3 files
 if (any(!file.exists(here("data", rds_files)))) {
@@ -124,8 +124,149 @@ sales_1a |>
 ```
 
 # Part 2: Exploring sentiment of lyrics
+
 ## Part 2A
+```{r}
+ts_lyrics |> 
+    mutate(line = str_split(Lyrics, pattern = "\n")) |> 
+    unnest(line) |> 
+    mutate(line = str_to_lower(line)) |> 
+    filter(str_detect(line, "hello")) |> 
+    select(Artist, line)
+
+
+ts_lyrics |> 
+    mutate(line = str_split(Lyrics, pattern = "\n")) |> 
+    unnest(line) |> 
+    mutate(line = str_to_lower(line)) |> 
+    filter(str_detect(line, "goodbye")) |> 
+    select(Artist, line)
+```
+
+There are six lines that contain "hello" and twelve lines that contain "goodbye".
+
+## Part 2B
+```{r}
+b_lyrics |> 
+    mutate(line = str_to_lower(line)) |> 
+    filter(str_detect(line, "hello")) |> 
+    select(artist_name, line)
+
+
+b_lyrics |> 
+    mutate(line = str_to_lower(line)) |> 
+    filter(str_detect(line, "goodbye")) |> 
+    select(artist_name, line)
+```
+
+There are 91 lines that contain "hello" and twelve lines that contain "goodbye".
+
+## Part 2C
 
 ```{r}
+data(stop_words)
 
+(b_token <- 
+    b_lyrics |> 
+    unnest_tokens(
+        output = word,
+        input = line,
+        token = "words") |> 
+    anti_join(stop_words) |>
+    count(word, sort = TRUE) |>
+    inner_join(get_sentiments("bing"), by = "word") |> 
+    slice_head(n = 25))
+
+b_token |>
+    mutate(word = factor(word, levels = word[order(n)])) |>
+    ggplot(aes(x = n, y = word, fill = sentiment)) +
+    geom_bar(stat = "identity") +
+    scale_fill_discrete(name = "Sentiment") +
+    labs(
+        title = "Top 25 Most Frequent Words in Beyonce's Lyrics",
+        subtitle = "Shows that most of the top words are positive, with love \nbeing the most frequent word by far",
+        x = "Frequency",
+        y = "Word",
+        caption = "Made by Lidio Jaimes Jr") + 
+    theme_bw()
+```
+
+```{r}
+library(wordcloud)
+b_token |> 
+    with(wordcloud(word, n, max.words = 25))
+```
+
+## Part 2D
+```{r}
+(ts_token <- 
+    ts_lines |> 
+    unnest_tokens(
+        output = word,
+        input = line,
+        token = "words") |> 
+    anti_join(stop_words) |>
+    count(word, sort = TRUE) |>
+    inner_join(get_sentiments("bing"), by = "word") |> 
+    slice_head(n = 25))
+
+ts_token |>
+    mutate(word = factor(word, levels = word[order(n)])) |>
+    ggplot(aes(x = n, y = word, fill = sentiment)) +
+    geom_bar(stat = "identity") +
+    scale_fill_discrete(name = "Sentiment") +
+    labs(
+        title = "Top 25 Most Frequent Words in Taylor's Lyrics",
+        subtitle = "Shows that most of the top words are negative, with love \nbeing the most frequent word by far",
+        x = "Frequency",
+        y = "Word",
+        caption = "Made by Lidio Jaimes Jr") + 
+    theme_bw()
+```
+
+```{r}
+library(wordcloud)
+b_token |> 
+    with(wordcloud(word, n, max.words = 25))
+```
+
+## Part 2E
+```{r}
+(ts_lyrics_tokens <- 
+    ts_lines |> 
+    unnest_tokens(
+        output = word,
+        input = line,
+        token = "words") |> 
+    anti_join(stop_words) |>
+    count(Album, word, sort = TRUE) |> 
+    inner_join(get_sentiments("afinn"), by = "word") |> 
+    mutate(Album = str_to_title(Album)) |>
+    group_by(Album) |> 
+    summarise(avg_sentiment = mean(value)))
+
+sales_1a |> 
+    filter(country == "US") |> 
+    mutate(title = str_to_title(title)) |>
+    rename(Album = title) |>
+    inner_join(ts_lyrics_tokens, by = c("Album")) |> 
+    select(Album, sales_million, avg_sentiment, released) |> 
+    ggplot(aes(x = released, y = avg_sentiment, size = sales_million)) +
+    geom_point() + 
+    labs(
+        title = "Average Sentiment of Taylor's Albums vs Release Date",
+        subtitle = "Shows that the average sentiment of albums has generally \ndecreased over time, while sales have varied. Two of her top three \nselling albums had positive average sentiment.",
+        x = "Release Date",
+        y = "Average Sentiment",
+        size = "Sales (millions)",
+        caption = "Made by Lidio Jaimes Jr") +
+    theme_bw() + 
+    geom_hline(yintercept = 0, linetype = "dashed", color = "red")
+```
+
+# R session information
+
+```{r}
+options(width = 120)
+sessioninfo::session_info()
 ```
