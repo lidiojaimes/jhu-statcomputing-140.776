@@ -5,7 +5,7 @@ if (!requireNamespace("praiseMX", quietly = TRUE)) {
     'To install praiseMX use: remotes::install_github("ComunidadBioInfo/praiseMX").\n'
   )
 } else {
-  (pMX <- praiseMX:::praise_bien())
+  praiseMX:::praise_bien()
 }
 
 options(error = quote(cat(crayon::red$bold(praiseMX:::praise_error()))))
