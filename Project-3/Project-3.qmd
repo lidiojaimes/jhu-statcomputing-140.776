@@ -127,18 +127,18 @@ sales_1a |>
 
 ## Part 2A
 ```{r}
-ts_lyrics |> 
+ts_lines <- 
+    ts_lyrics |> 
     mutate(line = str_split(Lyrics, pattern = "\n")) |> 
     unnest(line) |> 
-    mutate(line = str_to_lower(line)) |> 
+    mutate(line = str_to_lower(line))
+    
+ts_lines |> 
     filter(str_detect(line, "hello")) |> 
     select(Artist, line)
 
 
-ts_lyrics |> 
-    mutate(line = str_split(Lyrics, pattern = "\n")) |> 
-    unnest(line) |> 
-    mutate(line = str_to_lower(line)) |> 
+ts_lines |> 
     filter(str_detect(line, "goodbye")) |> 
     select(Artist, line)
 ```
